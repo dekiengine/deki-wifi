@@ -8,6 +8,12 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Added
+- **Says what a device needs** (`deviceNeeds`: `wifi`): a game that uses
+  this package is listed in the Deki store as needing Wi-Fi.
+
 ## 0.40.0
 
 ### Changed
