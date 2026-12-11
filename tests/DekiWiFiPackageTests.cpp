@@ -74,6 +74,13 @@ public:
     void Disconnect() override {}
     bool IsConnected() const override { return false; }
     int ScanAPs(DekiAP*, int) override { return 0; }
+    void BeginConnect(const char*, const char*) override {}
+    WiFiStatus GetStatus() const override { return WiFiStatus::Off; }
+    bool BeginScan() override { return false; }
+    bool IsScanning() const override { return false; }
+    int GetScanResults(DekiAP*, int) override { return 0; }
+    void StartTimeSync(const char*) override {}
+    bool IsTimeSynced() const override { return false; }
 };
 
 }  // namespace
@@ -119,4 +126,50 @@ TEST_F(PackageTest, ThePluginNamesItselfAndItsVersion)
 {
     EXPECT_GT(std::strlen(DekiPluginGetName()), 0u);
     EXPECT_STREQ(DekiPluginGetVersion(), "tests");  // DEKI_PACKAGE_VERSION, as the build sets it
+}
+
+// The saved network's file: what is saved reads back, and a file that is cut
+// short, empty or from something else reads as no network.
+
+TEST(SavedNetworkTest, ANetworkReadsBackAsItWasSaved)
+{
+    const Network network{ .ssid = "Home 5G", .password = "correct horse" };
+    EXPECT_EQ(SavedNetwork::Decode(SavedNetwork::Encode(network)), network);
+}
+
+TEST(SavedNetworkTest, AnOpenNetworkHasNoPassword)
+{
+    const Network network{ .ssid = "Cafe", .password = "" };
+    EXPECT_EQ(SavedNetwork::Decode(SavedNetwork::Encode(network)), network);
+}
+
+TEST(SavedNetworkTest, AnEmptyFileIsNoNetwork)
+{
+    EXPECT_EQ(SavedNetwork::Decode({}), std::nullopt);
+}
+
+TEST(SavedNetworkTest, AFileCutShortIsNoNetwork)
+{
+    const std::vector<uint8_t> bytes = SavedNetwork::Encode({ .ssid = "Home", .password = "secret" });
+    for (size_t size = 0; size < bytes.size(); ++size)
+    {
+        EXPECT_EQ(SavedNetwork::Decode(std::span(bytes.data(), size)), std::nullopt) << "cut at " << size;
+    }
+}
+
+TEST(SavedNetworkTest, AnotherFileIsNoNetwork)
+{
+    std::vector<uint8_t> bytes = SavedNetwork::Encode({ .ssid = "Home", .password = "secret" });
+    bytes[0] = 'X';
+    EXPECT_EQ(SavedNetwork::Decode(bytes), std::nullopt);
+}
+
+TEST(SavedNetworkTest, ANameOrPasswordTooLongIsCut)
+{
+    // WiFi allows a name of 32 bytes and a password of 64.
+    const Network network{ .ssid = std::string(40, 's'), .password = std::string(80, 'p') };
+    const std::optional<Network> read = SavedNetwork::Decode(SavedNetwork::Encode(network));
+    ASSERT_TRUE(read);
+    EXPECT_EQ(read->ssid.size(), 32u);
+    EXPECT_EQ(read->password.size(), 64u);
 }

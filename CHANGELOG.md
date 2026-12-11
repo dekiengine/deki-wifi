@@ -10,7 +10,21 @@ alongside one that has them.
 
 ## Unreleased
 
+### Added
+- **Joins without waiting** (`BeginConnect`, `GetStatus`): the game asks to
+  join and goes on drawing. `GetStatus` says Connecting or Connected, or why
+  it could not join: `WrongPassword`, `NotFound` or `Failed`. A connection
+  that drops is joined again for as long as it is wanted.
+- **Searches without waiting** (`BeginScan`, `IsScanning`, `GetScanResults`).
+  Each network found says whether it needs a password (`DekiAP::secured`).
+- **Sets the clock from the internet** (`StartTimeSync`, `IsTimeSynced`), from
+  the time server named, once WiFi is on.
+- **Remembers the network** (`SavedNetwork`): `Save`, `Load`, `Forget` and
+  `Connect`. Kept in the board's flash (`F:/wifi.bin`), never in the project.
+
 ### Changed
+- `IDekiWiFi` has the calls above as pure virtuals: a driver of your own
+  needs them.
 - Code moved off C idioms, with no change in behaviour: `()` in place of
   `(void)` in parameter lists.
 
