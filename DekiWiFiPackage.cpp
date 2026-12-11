@@ -23,7 +23,7 @@ using namespace DekiWifi;
 
 extern "C"
 {
-    DEKI_WIFI_API int DekiWiFiEnsureRegistered(void)
+    DEKI_WIFI_API int DekiWiFiEnsureRegistered()
     {
 #ifdef DEKI_EDITOR
         if (s_WiFiRegistered)
@@ -38,11 +38,11 @@ extern "C"
 #endif
     }
 
-    DEKI_PLUGIN_API const char* DekiPluginGetName(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetName()
     {
         return "Deki WiFi Package";
     }
-    DEKI_PLUGIN_API const char* DekiPluginGetVersion(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetVersion()
     {
 #ifdef DEKI_PACKAGE_VERSION
         return DEKI_PACKAGE_VERSION;
@@ -51,12 +51,12 @@ extern "C"
 #endif
     }
 
-    DEKI_PLUGIN_API int DekiPluginInit(void)
+    DEKI_PLUGIN_API int DekiPluginInit()
     {
         return 0;
     }
 
-    DEKI_PLUGIN_API void DekiPluginShutdown(void)
+    DEKI_PLUGIN_API void DekiPluginShutdown()
     {
         // Clear the active driver, so a hot reload of the integration package
         // that owns it leaves no dangling pointer to its vtable.
@@ -65,7 +65,7 @@ extern "C"
     }
 
 #ifdef DEKI_EDITOR
-    DEKI_PLUGIN_API int DekiPluginGetComponentCount(void)
+    DEKI_PLUGIN_API int DekiPluginGetComponentCount()
     {
         return ::DekiWiFiGetAutoComponentCount();
     }
@@ -74,7 +74,7 @@ extern "C"
         return ::DekiWiFiGetAutoComponentMeta(index);
     }
 #else
-    DEKI_PLUGIN_API int DekiPluginGetComponentCount(void)
+    DEKI_PLUGIN_API int DekiPluginGetComponentCount()
     {
         return 0;
     }
@@ -84,7 +84,7 @@ extern "C"
     }
 #endif
 
-    DEKI_PLUGIN_API void DekiPluginRegisterComponents(void)
+    DEKI_PLUGIN_API void DekiPluginRegisterComponents()
     {
 #ifdef DEKI_EDITOR
         DekiWiFiEnsureRegistered();
